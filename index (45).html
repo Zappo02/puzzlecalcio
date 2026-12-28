@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connessioni Calcio</title>
+<meta name="description" content="Connessioni Calcio: 16 nomi del calcio da dividere in 4 gruppi nascosti. Un nuovo puzzle ogni giorno su Universo Sportivo.">
+<style>
+:root{
+  --bg:#ffffff;--fg:#121212;--muted:#6b6b66;--tile:#efefe6;--tile-hover:#e4e4d8;
+  --sel:#5a594e;--sel-fg:#ffffff;--line:#d6d6cc;--btn-bg:#ffffff;--card:#f7f7f2;
+  --accent:#0b7a3e;
+  --c1:#f5d547;--c2:#8fcf6b;--c3:#7fb3ef;--c4:#b98ad6;--cfg:#121212;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121212;--fg:#f2f2ee;--muted:#a3a39b;--tile:#2a2a27;--tile-hover:#34342f;
+    --sel:#e8e6da;--sel-fg:#121212;--line:#3a3a35;--btn-bg:#1b1b19;--card:#1d1d1b;--accent:#3fbf74;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121212;--fg:#f2f2ee;--muted:#a3a39b;--tile:#2a2a27;--tile-hover:#34342f;
+  --sel:#e8e6da;--sel-fg:#121212;--line:#3a3a35;--btn-bg:#1b1b19;--card:#1d1d1b;--accent:#3fbf74;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 20px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+h1{font-size:24px;line-height:1.1;margin:0;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.icons{display:flex;gap:6px;flex-shrink:0}
+.ib{border:1px solid var(--line);background:var(--btn-bg);color:var(--fg);border-radius:999px;height:32px;min-width:32px;padding:0 10px;font-size:13px;font-weight:700;cursor:pointer}
+.lead{font-size:15px;margin:14px 0 12px;text-align:center}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{height:clamp(58px,16vw,78px);border:0;border-radius:8px;background:var(--tile);color:var(--fg);font-weight:800;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;line-height:1.1;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .12s,transform .12s;overflow-wrap:anywhere}
+.tile:hover{background:var(--tile-hover)}
+.tile.sel{background:var(--sel);color:var(--sel-fg)}
+.tile.s1{font-size:clamp(11px,3.6vw,15px)}
+.tile.s2{font-size:clamp(10px,3.1vw,13px)}
+.tile.s3{font-size:clamp(9px,2.6vw,11.5px)}
+.tile.s4{font-size:clamp(8px,2.3vw,10px)}
+.tile.jump{animation:jump .35s ease}
+.board.shake .tile.sel{animation:shake .4s ease}
+@keyframes jump{40%{transform:translateY(-8px)}}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.group{grid-column:1/-1;border-radius:8px;color:var(--cfg);text-align:center;padding:10px 8px;min-height:clamp(58px,16vw,78px);display:flex;flex-direction:column;justify-content:center;animation:pop .35s ease}
+.group b{font-size:15px;text-transform:uppercase;letter-spacing:.3px}
+.group span{font-size:13px;margin-top:3px;line-height:1.3}
+@keyframes pop{0%{transform:scale(.96);opacity:.4}100%{transform:scale(1);opacity:1}}
+.g1{background:var(--c1)}.g2{background:var(--c2)}.g3{background:var(--c3)}.g4{background:var(--c4)}
+.mist{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 14px;font-size:14px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--sel);display:inline-block;transition:opacity .2s,transform .2s}
+.dot.off{opacity:.15;transform:scale(.7)}
+.actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--fg);background:var(--btn-bg);color:var(--fg);border-radius:999px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.primary{background:var(--fg);color:var(--bg)}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.panel h2{margin:0 0 6px;font-size:20px;text-align:center}
+.panel p{margin:6px 0;font-size:14px;line-height:1.5}
+.grid-emoji{text-align:center;font-size:22px;line-height:1.15;margin:10px 0;letter-spacing:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:12px 0}
+.stats div b{display:block;font-size:22px}
+.stats div small{font-size:11px;color:var(--muted)}
+.next{text-align:center;font-size:13px;color:var(--muted);margin:6px 0 12px}
+.next b{color:var(--fg);font-variant-numeric:tabular-nums}
+.help ul{padding-left:18px;margin:6px 0;font-size:14px;line-height:1.5}
+.legend{display:flex;gap:6px;justify-content:center;margin-top:8px;font-size:12px;flex-wrap:wrap}
+.legend span{padding:3px 8px;border-radius:6px;color:var(--cfg)}
+.mode{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.all{display:block;text-align:center;margin:22px auto 0;padding:13px 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;text-decoration:none;font-size:15px;max-width:360px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <div>
+      <h1 id="title">Connessioni Calcio</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="icons">
+      <button class="ib" id="helpBtn" aria-label="Regole">?</button>
+      <button class="ib" id="langBtn">EN</button>
+    </div>
+  </header>
+  <div class="panel help hidden" id="help"></div>
+  <p class="lead" id="lead"></p>
+  <div class="board" id="board"></div>
+  <div class="mist" id="mist"></div>
+  <div class="actions" id="actions">
+    <button class="btn" id="shuffleBtn"></button>
+    <button class="btn" id="clearBtn"></button>
+    <button class="btn primary" id="submitBtn"></button>
+  </div>
+  <div id="end"></div>
+  <div class="mode" id="mode"></div>
+  <a class="all" id="allLink" href="https://universosportivo.com/giochi" target="_top"></a>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== PUZZLE =====================
+ Ogni puzzle = 4 gruppi: [livello 1-4, titolo IT, titolo EN, 4 voci]
+ Voce: "Mostrato|Nome completo"  (oppure solo "Mostrato")
+ Varianti lingua per il testo mostrato: "Italiano~English"
+ Livello: 1 giallo (facile) · 2 verde · 3 azzurro · 4 viola (difficile)
+=================================================== */
+const RAW = [
+[[1,"Portieri","Goalkeepers",["Buffon|Gianluigi Buffon","Zoff|Dino Zoff","Zenga|Walter Zenga","Peruzzi|Angelo Peruzzi"]],
+ [2,"Hanno giocato sia nell'Inter sia nel Milan","Played for both Inter and Milan",["Seedorf|Clarence Seedorf","Vieri|Christian Vieri","Crespo|Hernán Crespo","Ibrahimović|Zlatan Ibrahimović"]],
+ [3,"Vincitori del Pallone d'Oro","Ballon d'Or winners",["Shevchenko|Andriy Shevchenko","Kaká|Kaká","Nedvěd|Pavel Nedvěd","Cannavaro|Fabio Cannavaro"]],
+ [4,"Si chiamano Alessandro","All named Alessandro",["Del Piero|Alessandro Del Piero","Nesta|Alessandro Nesta","Costacurta|Alessandro Costacurta","Bastoni|Alessandro Bastoni"]]],
+
+[[1,"Allenatori italiani campioni d'Europa","Italian coaches who won the European Cup",["Ancelotti|Carlo Ancelotti","Sacchi|Arrigo Sacchi","Capello|Fabio Capello","Lippi|Marcello Lippi"]],
+ [2,"Campioni d'Europa da giocatori con due club diversi","Won the European Cup as players with two different clubs",["Seedorf|Clarence Seedorf","Eto'o|Samuel Eto'o","Kroos|Toni Kroos","Desailly|Marcel Desailly"]],
+ [3,"Romani cresciuti nella Roma","Rome-born Roma academy graduates",["De Rossi|Daniele De Rossi","Giannini|Giuseppe Giannini","Florenzi|Alessandro Florenzi","Pellegrini|Lorenzo Pellegrini"]],
+ [4,"Si chiamano Francesco","All named Francesco",["Toldo|Francesco Toldo","Acerbi|Francesco Acerbi","Coco|Francesco Coco","Flachi|Francesco Flachi"]]],
+
+[[1,"Campioni del mondo 2006","2006 World Cup winners",["Pirlo|Andrea Pirlo","Gattuso|Gennaro Gattuso","Grosso|Fabio Grosso","Camoranesi|Mauro Camoranesi"]],
+ [2,"Brasiliani del Milan","Brazilians at Milan",["Kaká|Kaká","Dida|Dida","Cafu|Cafu","Serginho|Serginho"]],
+ [3,"L'Inter del Triplete 2010","Inter's 2010 treble winners",["Milito|Diego Milito","Sneijder|Wesley Sneijder","Zanetti|Javier Zanetti","Júlio César|Júlio César"]],
+ [4,"Si chiamano Marco","All named Marco",["Van Basten|Marco van Basten","Borriello|Marco Borriello","Verratti|Marco Verratti","Di Vaio|Marco Di Vaio"]]],
+
+[[1,"Capitani della Juventus","Juventus captains",["Del Piero|Alessandro Del Piero","Scirea|Gaetano Scirea","Conte|Antonio Conte","Chiellini|Giorgio Chiellini"]],
+ [2,"Compagni di Maradona al Napoli","Maradona's Napoli teammates",["Careca|Careca","Alemão|Alemão","Giordano|Bruno Giordano","Carnevale|Andrea Carnevale"]],
+ [3,"Olandesi del Milan","Dutch players at Milan",["Gullit|Ruud Gullit","Rijkaard|Frank Rijkaard","Kluivert|Patrick Kluivert","Huntelaar|Klaas-Jan Huntelaar"]],
+ [4,"Si chiamano Gianluca","All named Gianluca",["Zambrotta|Gianluca Zambrotta","Pagliuca|Gianluca Pagliuca","Scamacca|Gianluca Scamacca","Lapadula|Gianluca Lapadula"]]],
+
+[[1,"Vincitori del Pallone d'Oro","Ballon d'Or winners",["Owen|Michael Owen","Rivaldo|Rivaldo","Weah|George Weah","Platini|Michel Platini"]],
+ [2,"Hanno giocato in Juventus e Real Madrid","Played for Juventus and Real Madrid",["Emerson|Emerson","Higuaín|Gonzalo Higuaín","Morata|Álvaro Morata","Khedira|Sami Khedira"]],
+ [3,"Hanno giocato in Barcellona e Inter","Played for Barcelona and Inter",["Eto'o|Samuel Eto'o","Ibrahimović|Zlatan Ibrahimović","Quaresma|Ricardo Quaresma","Vidal|Arturo Vidal"]],
+ [4,"Si chiamano Roberto","All named Roberto",["Baggio|Roberto Baggio","Mancini|Roberto Mancini","Donadoni|Roberto Donadoni","Di Matteo|Roberto Di Matteo"]]],
+
+[[1,"Hanno allenato il Napoli","Have managed Napoli",["Sarri|Maurizio Sarri","Spalletti|Luciano Spalletti","Benítez|Rafael Benítez","Mazzarri|Walter Mazzarri"]],
+ [2,"Capocannonieri della Serie A","Serie A top scorers",["Immobile|Ciro Immobile","Quagliarella|Fabio Quagliarella","Toni|Luca Toni","Osimhen|Victor Osimhen"]],
+ [3,"Argentini dell'Inter","Argentines at Inter",["Zanetti|Javier Zanetti","Cambiasso|Esteban Cambiasso","Samuel|Walter Samuel","Lautaro|Lautaro Martínez"]],
+ [4,"Si chiamano Simone","All named Simone",["Zaza|Simone Zaza","Perrotta|Simone Perrotta","Pepe|Simone Pepe","Barone|Simone Barone"]]],
+
+[[1,"Giocano in bianconero","Play in black and white",["Juventus","Udinese","Newcastle","Ascoli"]],
+ [2,"Squadre di Londra","London clubs",["Arsenal","Chelsea","West Ham","Brentford"]],
+ [3,"Un'aquila nello stemma","An eagle on the crest",["Lazio","Benfica","Eintracht~Eintracht Frankfurt","Palermo"]],
+ [4,"Una sola Coppa dei Campioni in bacheca","Won exactly one European Cup",["Celtic","Aston Villa","Steaua~Steaua Bucharest","Stella Rossa~Red Star Belgrade"]]],
+
+[[1,"Campioni del mondo 1982","1982 World Cup winners",["Rossi|Paolo Rossi","Tardelli|Marco Tardelli","Scirea|Gaetano Scirea","Conti|Bruno Conti"]],
+ [2,"Campioni d'Europa 2021","Euro 2020 winners (2021)",["Chiellini|Giorgio Chiellini","Bonucci|Leonardo Bonucci","Jorginho|Jorginho","Donnarumma|Gianluigi Donnarumma"]],
+ [3,"Leggende del Torino","Torino legends",["Pulici|Paolino Pulici","Ferrini|Giorgio Ferrini","Castellini|Luciano Castellini","Lentini|Gianluigi Lentini"]],
+ [4,"Si chiamano Christian","All named Christian",["Panucci|Christian Panucci","Maggio|Christian Maggio","Eriksen|Christian Eriksen","Pulisic|Christian Pulisic"]]],
+
+[[1,"Campioni del mondo da allenatori","World Cup-winning managers",["Bearzot|Enzo Bearzot","Lippi|Marcello Lippi","Löw|Joachim Löw","Del Bosque|Vicente del Bosque"]],
+ [2,"Francesi della Juventus","French players at Juventus",["Platini|Michel Platini","Zidane|Zinédine Zidane","Trezeguet|David Trezeguet","Pogba|Paul Pogba"]],
+ [3,"Inglesi in Serie A","English players in Serie A",["Gascoigne|Paul Gascoigne","Platt|David Platt","Ince|Paul Ince","Smalling|Chris Smalling"]],
+ [4,"Si chiamano Paolo","All named Paolo",["Maldini|Paolo Maldini","Rossi|Paolo Rossi","Di Canio|Paolo Di Canio","Montero|Paolo Montero"]]],
+
+[[1,"Vincitori del Pallone d'Oro","Ballon d'Or winners",["Van Basten|Marco van Basten","Rivera|Gianni Rivera","Weah|George Weah","Papin|Jean-Pierre Papin"]],
+ [2,"Idoli della Fiorentina","Fiorentina icons",["Batistuta|Gabriel Batistuta","Rui Costa|Rui Costa","Antognoni|Giancarlo Antognoni","Toldo|Francesco Toldo"]],
+ [3,"Il Milan campione d'Europa 2007","Milan's 2007 Champions League winners",["Gattuso|Gennaro Gattuso","Ambrosini|Massimo Ambrosini","Oddo|Massimo Oddo","Inzaghi|Filippo Inzaghi"]],
+ [4,"Si chiamano Mario","All named Mario",["Balotelli|Mario Balotelli","Rui|Mario Rui","Pašalić|Mario Pašalić","Mandžukić|Mario Mandžukić"]]],
+
+[[1,"Campioni d'Europa col Real Madrid","Champions League winners with Real Madrid",["Ramos|Sergio Ramos","Modrić|Luka Modrić","Benzema|Karim Benzema","Casillas|Iker Casillas"]],
+ [2,"Capitani della Nazionale italiana","Italy captains",["Facchetti|Giacinto Facchetti","Zoff|Dino Zoff","Baresi|Franco Baresi","Buffon|Gianluigi Buffon"]],
+ [3,"Spagnoli in Serie A","Spaniards in Serie A",["Callejón|José Callejón","Albiol|Raúl Albiol","Suso|Suso","Fabián Ruiz|Fabián Ruiz"]],
+ [4,"Si chiamano Luca","All named Luca",["Toni|Luca Toni","Marchegiani|Luca Marchegiani","Antonelli|Luca Antonelli","Ranieri|Luca Ranieri"]]],
+
+[[1,"Allenatori scudettati col Napoli","Managers who won the Scudetto with Napoli",["Bianchi|Ottavio Bianchi","Bigon|Alberto Bigon","Spalletti|Luciano Spalletti","Conte|Antonio Conte"]],
+ [2,"Uruguaiani in Serie A","Uruguayans in Serie A",["Cavani|Edinson Cavani","Recoba|Álvaro Recoba","Francescoli|Enzo Francescoli","Fonseca|Daniel Fonseca"]],
+ [3,"La Lazio dello scudetto 2000","Lazio's 2000 title winners",["Verón|Juan Sebastián Verón","Salas|Marcelo Salas","Mihajlović|Siniša Mihajlović","Nesta|Alessandro Nesta"]],
+ [4,"Si chiamano Diego","All named Diego",["Milito|Diego Milito","Costa|Diego Costa","López|Diego López","Perotti|Diego Perotti"]]],
+
+[[1,"Campioni del mondo 2022","2022 World Cup winners",["Messi|Lionel Messi","Di María|Ángel Di María","Mac Allister|Alexis Mac Allister","De Paul|Rodrigo De Paul"]],
+ [2,"Campioni del mondo 2018","2018 World Cup winners",["Mbappé|Kylian Mbappé","Griezmann|Antoine Griezmann","Pogba|Paul Pogba","Kanté|N'Golo Kanté"]],
+ [3,"Campioni del mondo 2014","2014 World Cup winners",["Müller|Thomas Müller","Neuer|Manuel Neuer","Götze|Mario Götze","Lahm|Philipp Lahm"]],
+ [4,"Campioni del mondo 2010","2010 World Cup winners",["Iniesta|Andrés Iniesta","Xavi|Xavi","Puyol|Carles Puyol","Villa|David Villa"]]],
+
+[[1,"Hanno allenato la Nazionale","Italy national team managers",["Sacchi|Arrigo Sacchi","Zoff|Dino Zoff","Trapattoni|Giovanni Trapattoni","Prandelli|Cesare Prandelli"]],
+ [2,"Juventus campione d'Europa 1996","Juventus's 1996 Champions League winners",["Peruzzi|Angelo Peruzzi","Ravanelli|Fabrizio Ravanelli","Ferrara|Ciro Ferrara","Torricelli|Moreno Torricelli"]],
+ [3,"La Sampdoria dello scudetto 1991","Sampdoria's 1991 title winners",["Pagliuca|Gianluca Pagliuca","Lombardo|Attilio Lombardo","Vierchowod|Pietro Vierchowod","Cerezo|Toninho Cerezo"]],
+ [4,"Si chiamano Stefano","All named Stefano",["Fiore|Stefano Fiore","Sorrentino|Stefano Sorrentino","Sensi|Stefano Sensi","Okaka|Stefano Okaka"]]],
+
+[[1,"Il Napoli dello scudetto 2023","Napoli's 2023 title winners",["Osimhen|Victor Osimhen","Kvaratskhelia|Khvicha Kvaratskhelia","Lobotka|Stanislav Lobotka","Anguissa|André-Frank Zambo Anguissa"]],
+ [2,"Belgi in Serie A","Belgians in Serie A",["Lukaku|Romelu Lukaku","Mertens|Dries Mertens","Nainggolan|Radja Nainggolan","Origi|Divock Origi"]],
+ [3,"L'Atalanta di Gasperini","Gasperini's Atalanta",["Iličić|Josip Iličić","Zapata|Duván Zapata","Lookman|Ademola Lookman","De Roon|Marten de Roon"]],
+ [4,"Si chiamano Giovanni","All named Giovanni",["Trapattoni|Giovanni Trapattoni","Galli|Giovanni Galli","Van Bronckhorst|Giovanni van Bronckhorst","Pasquale|Giovanni Pasquale"]]],
+
+[[1,"Stadi italiani","Italian stadiums",["Marassi","Dall'Ara","Bentegodi","Franchi"]],
+ [2,"Stadi inglesi","English stadiums",["Anfield","Old Trafford","Stamford Bridge","Highbury"]],
+ [3,"Stadi spagnoli","Spanish stadiums",["Bernabéu","Mestalla","Camp Nou","Sánchez-Pizjuán"]],
+ [4,"Stadi tedeschi","German stadiums",["Signal Iduna Park","Allianz Arena","Veltins-Arena","Volksparkstadion"]]],
+
+[[1,"Italiani del Chelsea","Italians at Chelsea",["Vialli|Gianluca Vialli","Di Matteo|Roberto Di Matteo","Jorginho|Jorginho","Emerson|Emerson Palmieri"]],
+ [2,"Il Parma degli anni '90","Parma in the '90s",["Sensini|Néstor Sensini","Thuram|Lilian Thuram","Asprilla|Faustino Asprilla","Chiesa|Enrico Chiesa"]],
+ [3,"Leggende del Cagliari","Cagliari legends",["Riva|Gigi Riva","Suazo|David Suazo","Conti|Daniele Conti","Matri|Alessandro Matri"]],
+ [4,"Si chiamano Antonio","All named Antonio",["Di Natale|Antonio Di Natale","Candreva|Antonio Candreva","Mirante|Antonio Mirante","Floro Flores|Antonio Floro Flores"]]],
+
+[[1,"Brasiliani dell'Inter","Brazilians at Inter",["Ronaldo|Ronaldo","Adriano|Adriano","Maicon|Maicon","Júlio César|Júlio César"]],
+ [2,"Capitani del Napoli","Napoli captains",["Juliano|Antonio Juliano","Maradona|Diego Armando Maradona","Hamšík|Marek Hamšík","Insigne|Lorenzo Insigne"]],
+ [3,"La Roma dello scudetto 2001","Roma's 2001 title winners",["Batistuta|Gabriel Batistuta","Montella|Vincenzo Montella","Delvecchio|Marco Delvecchio","Cafu|Cafu"]],
+ [4,"Si chiamano Daniele","All named Daniele",["De Rossi|Daniele De Rossi","Rugani|Daniele Rugani","Bonera|Daniele Bonera","Baselli|Daniele Baselli"]]],
+
+[[1,"L'Inter dello scudetto 2021","Inter's 2021 title winners",["Lukaku|Romelu Lukaku","Barella|Nicolò Barella","Hakimi|Achraf Hakimi","Eriksen|Christian Eriksen"]],
+ [2,"Allenatori della Juventus","Juventus managers",["Allegri|Massimiliano Allegri","Sarri|Maurizio Sarri","Pirlo|Andrea Pirlo","Thiago Motta|Thiago Motta"]],
+ [3,"Tedeschi in Serie A","Germans in Serie A",["Matthäus|Lothar Matthäus","Klinsmann|Jürgen Klinsmann","Völler|Rudi Völler","Brehme|Andreas Brehme"]],
+ [4,"Si chiamano Federico","All named Federico",["Chiesa|Federico Chiesa","Dimarco|Federico Dimarco","Bernardeschi|Federico Bernardeschi","Gatti|Federico Gatti"]]],
+
+[[1,"La difesa del Milan di Sacchi","Sacchi's Milan back line",["Baresi|Franco Baresi","Maldini|Paolo Maldini","Costacurta|Alessandro Costacurta","Tassotti|Mauro Tassotti"]],
+ [2,"Portieri della Nazionale","Italy goalkeepers",["Zenga|Walter Zenga","Peruzzi|Angelo Peruzzi","Toldo|Francesco Toldo","Marchetti|Federico Marchetti"]],
+ [3,"Il centrocampo «MVPP» della Juventus","Juventus's \"MVPP\" midfield",["Marchisio|Claudio Marchisio","Vidal|Arturo Vidal","Pogba|Paul Pogba","Pirlo|Andrea Pirlo"]],
+ [4,"Si chiamano Gennaro","All named Gennaro",["Gattuso|Gennaro Gattuso","Ruotolo|Gennaro Ruotolo","Iezzo|Gennaro Iezzo","Tutino|Gennaro Tutino"]]],
+
+[[1,"Leggende del Barcellona","Barcelona legends",["Xavi|Xavi","Puyol|Carles Puyol","Iniesta|Andrés Iniesta","Messi|Lionel Messi"]],
+ [2,"Leggende del Liverpool","Liverpool legends",["Gerrard|Steven Gerrard","Dalglish|Kenny Dalglish","Rush|Ian Rush","Salah|Mohamed Salah"]],
+ [3,"Leggende del Bayern Monaco","Bayern Munich legends",["Beckenbauer|Franz Beckenbauer","Müller|Gerd / Thomas Müller","Rummenigge|Karl-Heinz Rummenigge","Kahn|Oliver Kahn"]],
+ [4,"Cresciuti nell'Ajax","Ajax academy graduates",["Van Basten|Marco van Basten","Bergkamp|Dennis Bergkamp","Krol|Ruud Krol","Sneijder|Wesley Sneijder"]]],
+
+[[1,"Vincitori del Pallone d'Oro","Ballon d'Or winners",["Messi|Lionel Messi","C. Ronaldo|Cristiano Ronaldo","Modrić|Luka Modrić","Benzema|Karim Benzema"]],
+ [2,"Hanno giocato nel Manchester City","Played for Manchester City",["Agüero|Sergio Agüero","De Bruyne|Kevin De Bruyne","Haaland|Erling Haaland","D. Silva|David Silva"]],
+ [3,"Hanno giocato in Milan e Chelsea","Played for Milan and Chelsea",["Giroud|Olivier Giroud","Tomori|Fikayo Tomori","Pulisic|Christian Pulisic","Loftus-Cheek|Ruben Loftus-Cheek"]],
+ [4,"Figli d'arte","Sons of former footballers",["D. Maldini|Daniel Maldini","F. Chiesa|Federico Chiesa","T. Hernández|Theo Hernández","T. Weah|Timothy Weah"]]],
+
+[[1,"Allenatori del Milan","Milan managers",["Sacchi|Arrigo Sacchi","Capello|Fabio Capello","Ancelotti|Carlo Ancelotti","Pioli|Stefano Pioli"]],
+ [2,"Argentini della Juventus","Argentines at Juventus",["Sívori|Omar Sívori","Tevez|Carlos Tevez","Dybala|Paulo Dybala","Higuaín|Gonzalo Higuaín"]],
+ [3,"Il Verona dello scudetto 1985","Verona's 1985 title winners",["Garella|Claudio Garella","Briegel|Hans-Peter Briegel","Elkjær|Preben Elkjær","Fanna|Pietro Fanna"]],
+ [4,"Si chiamano Massimo","All named Massimo",["Ambrosini|Massimo Ambrosini","Oddo|Massimo Oddo","Maccarone|Massimo Maccarone","Carrera|Massimo Carrera"]]],
+
+[[1,"Giocano in giallorosso","Play in yellow and red",["Roma","Lecce","Catanzaro","Benevento"]],
+ [2,"Giocano in nerazzurro","Play in black and blue",["Inter","Atalanta","Pisa","Latina"]],
+ [3,"Giocano in rossonero","Play in red and black",["Milan","Foggia","Lucchese","Flamengo"]],
+ [4,"Giocano in viola","Play in purple",["Fiorentina","Anderlecht","Tolosa~Toulouse","Austria Vienna~Austria Wien"]]],
+
+[[1,"Serbi in Serie A","Serbians in Serie A",["Stanković|Dejan Stanković","Milinković-Savić|Sergej Milinković-Savić","Vlahović|Dušan Vlahović","Mihajlović|Siniša Mihajlović"]],
+ [2,"Croati in Serie A","Croatians in Serie A",["Brozović|Marcelo Brozović","Perišić|Ivan Perišić","Pjaca|Marko Pjaca","Kalinić|Nikola Kalinić"]],
+ [3,"Il Milan campione d'Europa 1994","Milan's 1994 European Cup winners",["Massaro|Daniele Massaro","Savićević|Dejan Savićević","Desailly|Marcel Desailly","Donadoni|Roberto Donadoni"]],
+ [4,"Si chiamano Gabriele","All named Gabriele",["Oriali|Gabriele Oriali","Zappa|Gabriele Zappa","Ambrosetti|Gabriele Ambrosetti","Gravina|Gabriele Gravina"]]],
+
+[[1,"Leggende del Manchester United","Manchester United legends",["Beckham|David Beckham","Cantona|Eric Cantona","Giggs|Ryan Giggs","Rooney|Wayne Rooney"]],
+ [2,"Leggende dell'Arsenal","Arsenal legends",["Henry|Thierry Henry","Bergkamp|Dennis Bergkamp","Vieira|Patrick Vieira","Pirès|Robert Pirès"]],
+ [3,"Leggende del Chelsea","Chelsea legends",["Lampard|Frank Lampard","Terry|John Terry","Drogba|Didier Drogba","Čech|Petr Čech"]],
+ [4,"Il Leicester campione d'Inghilterra 2016","Leicester's 2016 title winners",["Vardy|Jamie Vardy","Mahrez|Riyad Mahrez","Schmeichel|Kasper Schmeichel","Morgan|Wes Morgan"]]],
+
+[[1,"Presidenti di club","Club presidents",["Berlusconi|Silvio Berlusconi","Agnelli|Gianni / Andrea Agnelli","Moratti|Massimo Moratti","De Laurentiis|Aurelio De Laurentiis"]],
+ [2,"Allenatori scudettati con l'Inter","Managers who won the Scudetto with Inter",["Trapattoni|Giovanni Trapattoni","Mourinho|José Mourinho","Conte|Antonio Conte","Inzaghi|Simone Inzaghi"]],
+ [3,"Hanno allenato la Lazio","Have managed Lazio",["Eriksson|Sven-Göran Eriksson","Zeman|Zdeněk Zeman","Sarri|Maurizio Sarri","Reja|Edy Reja"]],
+ [4,"Una sola squadra in tutta la carriera","One club for their whole career",["Maldini|Paolo Maldini","Totti|Francesco Totti","Baresi|Franco Baresi","Bergomi|Giuseppe Bergomi"]]],
+
+[[1,"Brasile campione del mondo 2002","Brazil's 2002 World Cup winners",["Ronaldo|Ronaldo","Rivaldo|Rivaldo","Ronaldinho|Ronaldinho","Cafu|Cafu"]],
+ [2,"Hanno giocato nel PSG","Played for PSG",["Neymar|Neymar","Thiago Silva|Thiago Silva","Verratti|Marco Verratti","Cavani|Edinson Cavani"]],
+ [3,"Leggende del Real Madrid","Real Madrid legends",["Di Stéfano|Alfredo Di Stéfano","Puskás|Ferenc Puskás","Gento|Paco Gento","Raúl|Raúl"]],
+ [4,"Hanno indossato il 10 del Milan","Wore Milan's number 10",["Rivera|Gianni Rivera","Boban|Zvonimir Boban","Savićević|Dejan Savićević","Rui Costa|Rui Costa"]]],
+
+[[1,"La BBBC della Juventus","Juventus's BBBC defence",["Buffon|Gianluigi Buffon","Barzagli|Andrea Barzagli","Bonucci|Leonardo Bonucci","Chiellini|Giorgio Chiellini"]],
+ [2,"Campioni d'Europa 1968 con l'Italia","Italy's 1968 European champions",["Zoff|Dino Zoff","Facchetti|Giacinto Facchetti","Riva|Gigi Riva","Anastasi|Pietro Anastasi"]],
+ [3,"Leggende della Lazio","Lazio legends",["Chinaglia|Giorgio Chinaglia","Signori|Giuseppe Signori","Nesta|Alessandro Nesta","Immobile|Ciro Immobile"]],
+ [4,"Si chiamano Domenico","All named Domenico",["Berardi|Domenico Berardi","Criscito|Domenico Criscito","Morfeo|Domenico Morfeo","Maietta|Domenico Maietta"]]],
+
+[[1,"Campioni del mondo","World champions",["Brasile~Brazil","Germania~Germany","Argentina","Spagna~Spain"]],
+ [2,"Campioni d'Europa, mai del mondo","European champions, never world champions",["Danimarca~Denmark","Grecia~Greece","Portogallo~Portugal","Olanda~Netherlands"]],
+ [3,"Hanno ospitato un Mondiale senza mai vincerlo","Hosted a World Cup but never won one",["Messico~Mexico","Qatar","Svezia~Sweden","Corea del Sud~South Korea"]],
+ [4,"Soprannomi con animali","Animal nicknames",["Camerun~Cameroon","Senegal","Nigeria","Costa d'Avorio~Ivory Coast"]]],
+
+[[1,"Hanno giocato nel Napoli","Played for Napoli",["Cavani|Edinson Cavani","Higuaín|Gonzalo Higuaín","Hamšík|Marek Hamšík","Mertens|Dries Mertens"]],
+ [2,"Vincitori del Pallone d'Oro","Ballon d'Or winners",["Cruijff|Johan Cruijff","Beckenbauer|Franz Beckenbauer","Eusébio|Eusébio","Di Stéfano|Alfredo Di Stéfano"]],
+ [3,"La Grande Inter campione d'Europa","The Grande Inter, European champions",["Mazzola|Sandro Mazzola","Suárez|Luis Suárez Miramontes","Facchetti|Giacinto Facchetti","Corso|Mario Corso"]],
+ [4,"Si chiamano Lorenzo","All named Lorenzo",["Pellegrini|Lorenzo Pellegrini","Lucca|Lorenzo Lucca","Venuti|Lorenzo Venuti","Colombo|Lorenzo Colombo"]]],
+
+[[1,"Leggende della Sampdoria","Sampdoria legends",["Mancini|Roberto Mancini","Vialli|Gianluca Vialli","Cassano|Antonio Cassano","Quagliarella|Fabio Quagliarella"]],
+ [2,"Leggende dell'Udinese","Udinese legends",["Zico|Zico","Di Natale|Antonio Di Natale","Bierhoff|Oliver Bierhoff","Sánchez|Alexis Sánchez"]],
+ [3,"Leggende del Genoa","Genoa legends",["Skuhravý|Tomáš Skuhravý","Aguilera|Carlos Aguilera","Milito|Diego Milito","Criscito|Domenico Criscito"]],
+ [4,"Leggende del Bologna","Bologna legends",["Bulgarelli|Giacomo Bulgarelli","Haller|Helmut Haller","Signori|Giuseppe Signori","Di Vaio|Marco Di Vaio"]]],
+
+[[1,"Champions 2019 col Liverpool","2019 Champions League winners with Liverpool",["Salah|Mohamed Salah","Van Dijk|Virgil van Dijk","Alisson|Alisson","Henderson|Jordan Henderson"]],
+ [2,"Champions 2012 col Chelsea","2012 Champions League winners with Chelsea",["Drogba|Didier Drogba","Lampard|Frank Lampard","Čech|Petr Čech","Mata|Juan Mata"]],
+ [3,"Champions 2020 col Bayern","2020 Champions League winners with Bayern",["Lewandowski|Robert Lewandowski","Neuer|Manuel Neuer","Kimmich|Joshua Kimmich","Gnabry|Serge Gnabry"]],
+ [4,"Champions 2023 col Manchester City","2023 Champions League winners with Man City",["Haaland|Erling Haaland","Rodri|Rodri","De Bruyne|Kevin De Bruyne","Gündoğan|İlkay Gündoğan"]]],
+
+[[1,"Arbitri","Referees",["Collina|Pierluigi Collina","Rizzoli|Nicola Rizzoli","Orsato|Daniele Orsato","Webb|Howard Webb"]],
+ [2,"Telecronisti","TV commentators",["Caressa|Fabio Caressa","Pizzul|Bruno Pizzul","Martellini|Nando Martellini","Marianella|Massimo Marianella"]],
+ [3,"Capitani campioni del mondo","World Cup-winning captains",["Cannavaro|Fabio Cannavaro","Zoff|Dino Zoff","Maradona|Diego Armando Maradona","Lloris|Hugo Lloris"]],
+ [4,"Procuratori","Football agents",["Raiola|Mino Raiola","Mendes|Jorge Mendes","Pastorello|Federico Pastorello","Branchini|Giovanni Branchini"]]],
+
+[[1,"Hanno giocato in Real Madrid e Juventus","Played for Real Madrid and Juventus",["Zidane|Zinédine Zidane","Cannavaro|Fabio Cannavaro","Khedira|Sami Khedira","Di María|Ángel Di María"]],
+ [2,"Hanno giocato in Barcellona e Milan","Played for Barcelona and Milan",["Ronaldinho|Ronaldinho","Ibrahimović|Zlatan Ibrahimović","Rivaldo|Rivaldo","Kluivert|Patrick Kluivert"]],
+ [3,"Hanno giocato in Real Madrid e Milan","Played for Real Madrid and Milan",["Kaká|Kaká","Robinho|Robinho","Cassano|Antonio Cassano","Seedorf|Clarence Seedorf"]],
+ [4,"Hanno giocato in Real Madrid e Barcellona","Played for Real Madrid and Barcelona",["Figo|Luís Figo","Luis Enrique|Luis Enrique","Hagi|Gheorghe Hagi","Schuster|Bernd Schuster"]]],
+
+[[1,"Squadre toscane","Tuscan clubs",["Siena","Empoli","Pisa","Livorno"]],
+ [2,"Squadre siciliane","Sicilian clubs",["Palermo","Catania","Messina","Trapani"]],
+ [3,"Squadre pugliesi","Apulian clubs",["Bari","Lecce","Foggia","Taranto"]],
+ [4,"Hanno vinto la Coppa Italia","Coppa Italia winners",["Vicenza","Vado","Venezia","Atalanta"]]],
+
+[[1,"Campioni del mondo 2006","2006 World Cup winners",["Totti|Francesco Totti","Del Piero|Alessandro Del Piero","Toni|Luca Toni","Iaquinta|Vincenzo Iaquinta"]],
+ [2,"Finalisti di Euro 2000 con l'Italia","Italy's Euro 2000 finalists",["Toldo|Francesco Toldo","Delvecchio|Marco Delvecchio","Albertini|Demetrio Albertini","Fiore|Stefano Fiore"]],
+ [3,"Il Cagliari dello scudetto 1970","Cagliari's 1970 title winners",["Riva|Gigi Riva","Albertosi|Enrico Albertosi","Domenghini|Angelo Domenghini","Gori|Sergio Gori"]],
+ [4,"Si chiamano Nicola","All named Nicola",["Ventola|Nicola Ventola","Legrottaglie|Nicola Legrottaglie","Murru|Nicola Murru","Zalewski|Nicola Zalewski"]]],
+
+[[1,"Capitani della Roma","Roma captains",["Totti|Francesco Totti","De Rossi|Daniele De Rossi","Di Bartolomei|Agostino Di Bartolomei","Losi|Giacomo Losi"]],
+ [2,"Capitani dell'Inter","Inter captains",["Facchetti|Giacinto Facchetti","Bergomi|Giuseppe Bergomi","Zanetti|Javier Zanetti","Handanović|Samir Handanović"]],
+ [3,"Capitani del Milan","Milan captains",["Rivera|Gianni Rivera","Baresi|Franco Baresi","Maldini|Paolo Maldini","Romagnoli|Alessio Romagnoli"]],
+ [4,"Capitani della Lazio","Lazio captains",["Wilson|Pino Wilson","Nesta|Alessandro Nesta","Mauri|Stefano Mauri","Lulić|Senad Lulić"]]],
+
+[[1,"Hanno giocato nel Napoli","Played for Napoli",["Zola|Gianfranco Zola","Ferrara|Ciro Ferrara","Lavezzi|Ezequiel Lavezzi","Callejón|José Callejón"]],
+ [2,"Senegalesi in Serie A","Senegalese players in Serie A",["Koulibaly|Kalidou Koulibaly","Keita|Keita Baldé","Niang|M'Baye Niang","Dia|Boulaye Dia"]],
+ [3,"Hanno giocato nel Brescia","Played for Brescia",["Hagi|Gheorghe Hagi","Hübner|Dario Hübner","Baggio|Roberto Baggio","Guardiola|Pep Guardiola"]],
+ [4,"Si chiamano Alberto","All named Alberto",["Gilardino|Alberto Gilardino","Aquilani|Alberto Aquilani","Paloschi|Alberto Paloschi","Malesani|Alberto Malesani"]]],
+
+[[1,"Leggende del Boca Juniors","Boca Juniors legends",["Maradona|Diego Armando Maradona","Riquelme|Juan Román Riquelme","Palermo|Martín Palermo","Tevez|Carlos Tevez"]],
+ [2,"Leggende del River Plate","River Plate legends",["Francescoli|Enzo Francescoli","Ortega|Ariel Ortega","Aimar|Pablo Aimar","Saviola|Javier Saviola"]],
+ [3,"Leggende del Flamengo","Flamengo legends",["Zico|Zico","Júnior|Júnior","Romário|Romário","Gabigol|Gabigol"]],
+ [4,"Cresciuti nel Santos","Santos academy graduates",["Pelé|Pelé","Neymar|Neymar","Robinho|Robinho","Rodrygo|Rodrygo"]]],
+
+[[1,"La Juventus di Trapattoni anni '80","Trapattoni's 1980s Juventus",["Platini|Michel Platini","Boniek|Zbigniew Boniek","Cabrini|Antonio Cabrini","Gentile|Claudio Gentile"]],
+ [2,"Il Grande Torino","The Grande Torino",["V. Mazzola|Valentino Mazzola","Loik|Ezio Loik","Bacigalupo|Valerio Bacigalupo","Gabetto|Guglielmo Gabetto"]],
+ [3,"Il Torino dello scudetto 1976","Torino's 1976 title winners",["Pulici|Paolino Pulici","Graziani|Francesco Graziani","Sala|Claudio Sala","Zaccarelli|Renato Zaccarelli"]],
+ [4,"Si chiamano Fabio","All named Fabio",["Cannavaro|Fabio Cannavaro","Grosso|Fabio Grosso","Capello|Fabio Capello","Quagliarella|Fabio Quagliarella"]]],
+
+[[1,"Leggende della Juventus","Juventus legends",["Boniperti|Giampiero Boniperti","Charles|John Charles","Sívori|Omar Sívori","Del Piero|Alessandro Del Piero"]],
+ [2,"Leggende dell'Inter","Inter legends",["Altobelli|Alessandro Altobelli","Mazzola|Sandro Mazzola","Bergomi|Giuseppe Bergomi","Zanetti|Javier Zanetti"]],
+ [3,"Leggende del Milan","Milan legends",["Nordahl|Gunnar Nordahl","Rivera|Gianni Rivera","Maldini|Paolo Maldini","Van Basten|Marco van Basten"]],
+ [4,"Leggende della Roma","Roma legends",["Falcão|Paulo Roberto Falcão","Pruzzo|Roberto Pruzzo","Totti|Francesco Totti","Conti|Bruno Conti"]]],
+
+[[1,"Portieri stranieri in Serie A","Foreign goalkeepers in Serie A",["Dida|Dida","Júlio César|Júlio César","Handanović|Samir Handanović","Szczęsny|Wojciech Szczęsny"]],
+ [2,"Capocannonieri stranieri della Serie A","Foreign Serie A top scorers",["Batistuta|Gabriel Batistuta","Shevchenko|Andriy Shevchenko","Crespo|Hernán Crespo","Higuaín|Gonzalo Higuaín"]],
+ [3,"Difensori brasiliani in Serie A","Brazilian defenders in Serie A",["Aldair|Aldair","Lúcio|Lúcio","Thiago Silva|Thiago Silva","Juan Jesus|Juan Jesus"]],
+ [4,"Svedesi in Serie A","Swedes in Serie A",["Nordahl|Gunnar Nordahl","Liedholm|Nils Liedholm","Ibrahimović|Zlatan Ibrahimović","Kulusevski|Dejan Kulusevski"]]],
+
+[[1,"Spagna campione d'Europa 2024","Spain's Euro 2024 winners",["Yamal|Lamine Yamal","Williams|Nico Williams","Rodri|Rodri","Olmo|Dani Olmo"]],
+ [2,"Portogallo campione d'Europa 2016","Portugal's Euro 2016 winners",["C. Ronaldo|Cristiano Ronaldo","Pepe|Pepe","Éder|Éder","Rui Patrício|Rui Patrício"]],
+ [3,"Grecia campione d'Europa 2004","Greece's Euro 2004 winners",["Charisteas|Angelos Charisteas","Zagorakis|Theodoros Zagorakis","Karagounis|Giorgos Karagounis","Dellas|Traianos Dellas"]],
+ [4,"Danimarca campione d'Europa 1992","Denmark's Euro 1992 winners",["Schmeichel|Peter Schmeichel","B. Laudrup|Brian Laudrup","Jensen|John Jensen","Vilfort|Kim Vilfort"]]],
+
+[[1,"Si chiamano Francesco","All named Francesco",["Totti|Francesco Totti","Graziani|Francesco Graziani","Moriero|Francesco Moriero","Antonioli|Francesco Antonioli"]],
+ [2,"Si chiamano Alessandro","All named Alessandro",["Matri|Alessandro Matri","Florenzi|Alessandro Florenzi","Gamberini|Alessandro Gamberini","Diamanti|Alessandro Diamanti"]],
+ [3,"Si chiamano Marco","All named Marco",["Materazzi|Marco Materazzi","Tardelli|Marco Tardelli","Parolo|Marco Parolo","Benassi|Marco Benassi"]],
+ [4,"Si chiamano Luca","All named Luca",["Cigarini|Luca Cigarini","Pellegrini|Luca Pellegrini","Siligardi|Luca Siligardi","Marrone|Luca Marrone"]]],
+
+[[1,"Coppa UEFA 1989 col Napoli","1989 UEFA Cup winners with Napoli",["Maradona|Diego Armando Maradona","Careca|Careca","Alemão|Alemão","Ferrara|Ciro Ferrara"]],
+ [2,"Coppa UEFA 1999 col Parma","1999 UEFA Cup winners with Parma",["Crespo|Hernán Crespo","Thuram|Lilian Thuram","Buffon|Gianluigi Buffon","Verón|Juan Sebastián Verón"]],
+ [3,"Europa League 2024 con l'Atalanta","2024 Europa League winners with Atalanta",["Lookman|Ademola Lookman","Koopmeiners|Teun Koopmeiners","Scamacca|Gianluca Scamacca","Ederson|Ederson"]],
+ [4,"Conference League 2022 con la Roma","2022 Conference League winners with Roma",["Abraham|Tammy Abraham","Zaniolo|Nicolò Zaniolo","Mancini|Gianluca Mancini","Pellegrini|Lorenzo Pellegrini"]]]
+];
+
+/* ===================== TESTI ===================== */
+const T = {
+  it:{sub:n=>`Puzzle n. ${n}`,subR:"Partita libera",lead:"Crea quattro gruppi da quattro!",mist:"Errori rimasti:",
+    shuffle:"Mescola",clear:"Deseleziona",submit:"Invia",oneAway:"Ne manca uno!",already:"Già provato!",
+    win:["Fenomenale!","Grande partita!","Ottimo!","Di misura!"],lose:"Peccato! Ecco i gruppi.",
+    share:"Condividi",copied:"Risultato copiato!",random:"Gioca una partita libera",daily:"Torna al puzzle del giorno",
+    played:"Giocate",winPct:"Vittorie %",streak:"Serie",best:"Record",next:"Nuovo puzzle tra",
+    all:"Tutti i giochi di Universo Sportivo",modeR:"Partita libera: non conta nelle statistiche.",
+    helpH:"Come si gioca",
+    help:["Trova i 4 gruppi da 4 nomi che hanno qualcosa in comune.","Seleziona 4 caselle e premi «Invia» per controllare.","Hai a disposizione 4 errori.","Attenzione ai tranelli: alcuni nomi sembrano adatti a più gruppi, ma la soluzione è una sola.","Ogni giorno c'è un nuovo puzzle."],
+    lv:["Facile","Medio","Difficile","Insidioso"],close:"Chiudi"},
+  en:{sub:n=>`Puzzle #${n}`,subR:"Free play",lead:"Create four groups of four!",mist:"Mistakes remaining:",
+    shuffle:"Shuffle",clear:"Deselect all",submit:"Submit",oneAway:"One away!",already:"Already guessed!",
+    win:["Phenomenal!","Great game!","Well played!","Close one!"],lose:"Next time! Here are the groups.",
+    share:"Share",copied:"Result copied!",random:"Play a free game",daily:"Back to today's puzzle",
+    played:"Played",winPct:"Win %",streak:"Streak",best:"Best",next:"Next puzzle in",
+    all:"All Universo Sportivo games",modeR:"Free play: doesn't count towards your stats.",
+    helpH:"How to play",
+    help:["Find the 4 groups of 4 names that share something in common.","Select 4 tiles and tap “Submit” to check your guess.","You can make 4 mistakes.","Watch out for red herrings: some names seem to fit more than one group, but there is only one solution.","A new puzzle every day."],
+    lv:["Easy","Medium","Hard","Tricky"],close:"Close"}
+};
+const EMO=["","🟨","🟩","🟦","🟪"];
+
+/* ===================== DATI ===================== */
+const PUZ = RAW.map(p=>p.map(([l,it,en,items])=>({l,it,en,items:items.map(s=>{
+  const [d,f]=s.split("|"); const [dit,den]=d.split("~");
+  return {it:dit,en:den||dit,f:f||null};
+})})));
+const N = PUZ.length;
+
+/* ===================== STORAGE ===================== */
+const KEY="connessioni-calcio-v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+let store=load(); store.days=store.days||{}; store.stats=store.stats||{played:0,wins:0,streak:0,best:0,last:null};
+
+/* ===================== DATA DEL GIORNO ===================== */
+const START=Date.UTC(2026,9,29);
+function today(){const d=new Date();return {key:`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,num:Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-START)/864e5)}}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffled(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ===================== STATO ===================== */
+let lang=(new URLSearchParams(location.search).get("lang")||"").toLowerCase()==="en"?"en":"it";
+try{const lp=localStorage.getItem(KEY+"-lang");if(lp&&!new URLSearchParams(location.search).get("lang"))lang=lp}catch(e){}
+const td=today();
+let S; // stato partita corrente
+function newGame(mode,idx,seed){
+  const r=rng(seed);
+  return {mode,idx,order:shuffled([...Array(16).keys()],r),solved:[],mistakes:0,history:[],selected:[],over:false,won:false};
+}
+function startDaily(){
+  const idx=((td.num%N)+N)%N;
+  const saved=store.days[td.key];
+  S=saved&&saved.idx===idx?Object.assign(newGame("daily",idx,td.num*7919+13),saved,{selected:[]}):newGame("daily",idx,td.num*7919+13);
+  S.mode="daily";
+}
+function startRandom(){
+  let idx; const cur=S?S.idx:-1;
+  do{idx=Math.floor(Math.random()*N)}while(N>1&&idx===cur);
+  S=newGame("random",idx,Math.floor(Math.random()*1e9));
+}
+function persist(){
+  if(S.mode!=="daily")return;
+  const {idx,order,solved,mistakes,history,over,won}=S;
+  store.days[td.key]={idx,order,solved,mistakes,history,over,won};
+  const keys=Object.keys(store.days); if(keys.length>60)delete store.days[keys[0]];
+  save();
+}
+
+/* ===================== UI ===================== */
+const $=id=>document.getElementById(id);
+const L=()=>T[lang];
+const P=()=>PUZ[S.idx];
+const gOf=id=>Math.floor(id/4);
+function sizeClass(txt){const n=txt.length;return n<=8?"s1":n<=11?"s2":n<=14?"s3":"s4"}
+function itemLabel(it){return it[lang]}
+
+function render(anim){
+  const t=L(),p=P();
+  document.documentElement.lang=lang;
+  $("sub").textContent=S.mode==="daily"?t.sub(td.num+1):t.subR;
+  $("lead").textContent=t.lead;
+  $("langBtn").textContent=lang==="it"?"EN":"IT";
+  $("helpBtn").setAttribute("aria-label",t.helpH);
+  $("shuffleBtn").textContent=t.shuffle;$("clearBtn").textContent=t.clear;$("submitBtn").textContent=t.submit;
+  $("allLink").textContent=t.all;
+  $("mode").textContent=S.mode==="random"?t.modeR:"";
+  renderHelp();
+
+  const b=$("board"); b.innerHTML="";
+  S.solved.forEach(gi=>{
+    const g=p[gi],el=document.createElement("div");
+    el.className="group g"+g.l;
+    el.innerHTML=`<b></b><span></span>`;
+    el.querySelector("b").textContent=g[lang];
+    el.querySelector("span").textContent=g.items.map(i=>i.f||itemLabel(i)).join(" · ");
+    b.appendChild(el);
+  });
+  S.order.filter(id=>!S.solved.includes(gOf(id))).forEach(id=>{
+    const it=p[gOf(id)].items[id%4],lab=itemLabel(it);
+    const el=document.createElement("button");
+    el.className="tile "+sizeClass(lab)+(S.selected.includes(id)?" sel":"");
+    el.textContent=lab; el.dataset.id=id;
+    el.disabled=S.over;
+    el.onclick=()=>toggle(id);
+    b.appendChild(el);
+  });
+
+  const m=$("mist"); m.innerHTML="";
+  if(!S.over){
+    const s=document.createElement("span");s.textContent=t.mist;m.appendChild(s);
+    for(let i=0;i<4;i++){const d=document.createElement("i");d.className="dot"+(i<S.mistakes?" off":"");m.appendChild(d)}
+  }
+  $("actions").classList.toggle("hidden",S.over);
+  $("submitBtn").disabled=S.selected.length!==4;
+  $("clearBtn").disabled=S.selected.length===0;
+  renderEnd();
+  postHeight();
+}
+
+function renderHelp(){
+  const t=L(),h=$("help");
+  h.innerHTML=`<h2></h2><ul></ul><div class="legend"></div>`;
+  h.querySelector("h2").textContent=t.helpH;
+  const ul=h.querySelector("ul");t.help.forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.appendChild(li)});
+  const lg=h.querySelector(".legend");t.lv.forEach((x,i)=>{const s=document.createElement("span");s.className="g"+(i+1);s.textContent=x;lg.appendChild(s)});
+}
+
+function shareText(){
+  const t=L(),p=P();
+  const head="Connessioni Calcio"+(S.mode==="daily"?(lang==="it"?` n. ${td.num+1}`:` #${td.num+1}`):"");
+  const rows=S.history.map(h=>h.map(id=>EMO[p[gOf(id)].l]).join(""));
+  return head+"\n"+rows.join("\n")+"\nuniversosportivo.com/giochi";
+}
+
+function renderEnd(){
+  const e=$("end"); e.innerHTML="";
+  if(!S.over)return;
+  const t=L(),st=store.stats,p=P();
+  const box=document.createElement("div");box.className="panel";
+  const h=document.createElement("h2");h.textContent=S.won?t.win[Math.min(S.mistakes,3)]:t.lose;box.appendChild(h);
+  const g=document.createElement("div");g.className="grid-emoji";
+  g.innerHTML=S.history.map(h=>h.map(id=>EMO[p[gOf(id)].l]).join("")).join("<br>");
+  box.appendChild(g);
+  if(S.mode==="daily"){
+    const sd=document.createElement("div");sd.className="stats";
+    const pct=st.played?Math.round(st.wins/st.played*100):0;
+    [[st.played,t.played],[pct,t.winPct],[st.streak,t.streak],[st.best,t.best]].forEach(([v,l])=>{
+      const d=document.createElement("div");d.innerHTML="<b></b><small></small>";d.querySelector("b").textContent=v;d.querySelector("small").textContent=l;sd.appendChild(d)});
+    box.appendChild(sd);
+    const nx=document.createElement("div");nx.className="next";nx.innerHTML=`${t.next} <b id="cd"></b>`;box.appendChild(nx);
+  }
+  const a=document.createElement("div");a.className="actions";
+  const sh=document.createElement("button");sh.className="btn primary";sh.textContent=t.share;sh.onclick=doShare;a.appendChild(sh);
+  const rn=document.createElement("button");rn.className="btn";rn.textContent=S.mode==="daily"?t.random:t.random;rn.onclick=()=>{startRandom();render()};a.appendChild(rn);
+  if(S.mode==="random"){const dy=document.createElement("button");dy.className="btn";dy.textContent=t.daily;dy.onclick=()=>{startDaily();render()};a.appendChild(dy)}
+  box.appendChild(a);
+  e.appendChild(box);
+  tick();
+}
+
+function tick(){
+  const el=document.getElementById("cd"); if(!el)return;
+  const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
+  let s=Math.max(0,Math.floor((m-n)/1000));
+  const hh=String(Math.floor(s/3600)).padStart(2,"0"),mm=String(Math.floor(s%3600/60)).padStart(2,"0"),ss=String(s%60).padStart(2,"0");
+  el.textContent=`${hh}:${mm}:${ss}`;
+}
+setInterval(()=>{tick(); const t=today(); if(t.key!==td.key&&S.mode==="daily"&&S.over)location.reload()},1000);
+
+/* ===================== LOGICA ===================== */
+function toggle(id){
+  if(S.over)return;
+  const i=S.selected.indexOf(id);
+  if(i>=0)S.selected.splice(i,1); else if(S.selected.length<4)S.selected.push(id);
+  render();
+}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1600)}
+
+function submit(){
+  if(S.selected.length!==4||S.over)return;
+  const t=L();
+  const key=S.selected.slice().sort((a,b)=>a-b).join(",");
+  if(S.history.some(h=>h.slice().sort((a,b)=>a-b).join(",")===key)){toast(t.already);return}
+  const guess=S.selected.slice();
+  S.history.push(guess);
+  const counts={};guess.forEach(id=>{const g=gOf(id);counts[g]=(counts[g]||0)+1});
+  const max=Math.max(...Object.values(counts));
+  // salto delle caselle
+  document.querySelectorAll(".tile.sel").forEach((el,i)=>{setTimeout(()=>{el.classList.remove("jump");void el.offsetWidth;el.classList.add("jump")},i*90)});
+  setTimeout(()=>{
+    if(max===4){
+      S.solved.push(gOf(guess[0]));S.selected=[];
+      if(S.solved.length===4)finish(true);
+      persist();render();
+    }else{
+      S.mistakes++;
+      const b=$("board");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+      if(max===3)toast(t.oneAway);
+      if(S.mistakes>=4){
+        setTimeout(()=>{
+          [0,1,2,3].filter(g=>!S.solved.includes(g)).sort((a,b)=>P()[a].l-P()[b].l).forEach(g=>S.solved.push(g));
+          S.selected=[];finish(false);persist();render();
+        },700);
+      }
+      persist();
+      setTimeout(()=>{b.classList.remove("shake");if(!S.over)render()},450);
+    }
+  },420);
+}
+
+function finish(won){
+  S.over=true;S.won=won;
+  if(S.mode!=="daily")return;
+  const st=store.stats;
+  if(st.lastDay===td.num)return;
+  st.played++;
+  if(won){st.wins++;st.streak=(st.lastWin===td.num-1)?st.streak+1:1;st.best=Math.max(st.best,st.streak);st.lastWin=td.num}
+  else st.streak=0;
+  st.lastDay=td.num;
+  save();
+}
+
+async function doShare(){
+  const txt=shareText();
+  try{ if(navigator.share){await navigator.share({text:txt});return} }catch(e){ if(e&&e.name==="AbortError")return }
+  try{await navigator.clipboard.writeText(txt);toast(L().copied)}
+  catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(L().copied)}catch(_){}ta.remove()}
+}
+
+$("shuffleBtn").onclick=()=>{
+  const free=S.order.filter(id=>!S.solved.includes(gOf(id)));
+  const sh=shuffled(free,Math.random);
+  const solvedIds=S.order.filter(id=>S.solved.includes(gOf(id)));
+  S.order=solvedIds.concat(sh);persist();render();
+};
+$("clearBtn").onclick=()=>{S.selected=[];render()};
+$("submitBtn").onclick=submit;
+$("langBtn").onclick=()=>{lang=lang==="it"?"en":"it";try{localStorage.setItem(KEY+"-lang",lang)}catch(e){}render()};
+$("helpBtn").onclick=()=>{$("help").classList.toggle("hidden");postHeight()};
+
+/* ===================== ALTEZZA IFRAME ===================== */
+function postHeight(){
+  try{
+    const h=Math.ceil(document.documentElement.scrollHeight);
+    parent.postMessage({type:"universo-game-height",game:"connessioni-calcio",height:h},"*");
+  }catch(e){}
+}
+try{new ResizeObserver(postHeight).observe(document.body)}catch(e){}
+window.addEventListener("load",postHeight);
+
+/* ===================== AVVIO ===================== */
+startDaily();
+if(!store.days[td.key]&&!store.seenHelp){$("help").classList.remove("hidden");store.seenHelp=true;save()}
+render();
+</script>
+</body>
+</html>
